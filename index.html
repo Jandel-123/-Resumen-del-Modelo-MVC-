@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Resumen Modelo MVC</title>
+  <style>
+    :root{--bg:#f5f7fb;--card:#ffffff;--accent:#2563eb;--muted:#6b7280}
+    body{font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);color:#0f172a;margin:0;padding:20px}
+    .wrap{max-width:1000px;margin:18px auto}
+    .card{background:var(--card);padding:20px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+    h1{margin:0 0 8px}
+    h2{color:#0b1220;margin-top:18px}
+    p{margin:8px 0}
+    ul{margin:8px 0 8px 20px}
+    pre{background:#0b1220;color:#e6eef8;padding:12px;border-radius:8px;overflow:auto}
+    .demo{margin-top:14px;padding:14px;border-radius:8px;background:#fbfdff;border:1px solid #eef2f7}
+    .controls{display:flex;gap:8px;flex-wrap:wrap}
+    .small{font-size:0.9rem;color:var(--muted)}
+    footer{margin-top:14px;color:var(--muted);font-size:0.9rem;text-align:center}
+    /* Estilos del demo MVC */
+    .mvc-card{max-width:640px;margin:12px auto;background:#fff;padding:16px;border-radius:8px;box-shadow:0 6px 18px rgba(10,20,40,0.04)}
+    input, button{padding:8px;border-radius:6px;border:1px solid #d0d7e0}
+    button{background:var(--accent);color:#fff;border:0}
+    ul.todo-list{list-style:none;padding:0;margin:0}
+    li.todo-item{padding:10px;border-bottom:1px solid #eef2f7;display:flex;justify-content:space-between;align-items:center}
+    .muted{color:#64748b}
+    @media (max-width:640px){body{padding:12px}.card{padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Resumen del Modelo <strong>MVC</strong> (Model-View-Controller)</h1>
+      <p class="small">Patrón de arquitectura para separar responsabilidades: <strong>Modelo</strong> (datos y lógica), <strong>Vista</strong> (presentación) y <strong>Controlador</strong> (coordinación y manejo de eventos).</p>
+
+      <h2>Componentes</h2>
+      <ul>
+        <li><strong>Modelo (Model)</strong>: gestiona datos, lógica de negocio y estado. No conoce la UI.</li>
+        <li><strong>Vista (View)</strong>: presenta los datos y captura interacciones del usuario.</li>
+        <li><strong>Controlador (Controller)</strong>: recibe eventos de la vista, actualiza el modelo y decide qué vista mostrar.</li>
+      </ul>
+
+      <h2>Flujo básico</h2>
+      <ol>
+        <li>El usuario interactúa con la Vista.</li>
+        <li>La Vista notifica al Controlador.</li>
+        <li>El Controlador pide al Modelo que actualice su estado.</li>
+        <li>El Modelo notifica cambios y la Vista se re-renderiza.</li>
+      </ol>
+
+      <h2>Ventajas y consideraciones</h2>
+      <ul>
+        <li>Mejora la mantenibilidad y permite prueba unitaria por separado.</li>
+        <li>Facilita trabajo en equipo (separación front/back o capas).</li>
+        <li>Puede ser excesivo para apps muy pequeñas si no se necesita tanta estructura.</li>
+      </ul>
+
+      <h2>Ejemplo práctico (Todo list) — Implementación</h2>
+      <p>Debajo verás una implementación <em>runnable</em> en JavaScript (vanilla) que demuestra cómo se separan Model, View y Controller en un solo archivo.</p>
+
+      <div class="demo">
+        <div class="mvc-card">
+          <h3>Demo MVC — Lista de tareas</h3>
+          <div id="mvcApp">
+            <div id="todoForm">
+              <input id="taskInput" placeholder="Nueva tarea..." aria-label="Nueva tarea" />
+              <button id="addBtn">Agregar</button>
+            </div>
+            <h4 style="margin-top:12px">Mis tareas</h4>
+            <ul id="taskList" class="todo-list" aria-live="polite"></ul>
+          </div>
+        </div>
+
+        <p class="small">Puedes interactuar con la demo: agregar, marcar y eliminar tareas.</p>
+      </div>
+
+      <h2>Código fuente (ejemplo)</h2>
+      <p class="small">A continuación está el código de la demo (ya ejecutable arriba). Si quieres, te lo entrego como archivo separado.</p>
+      <pre><code>&lt;!-- El código JS de la demo está integrado en el archivo y ya se ejecuta en la sección "Demo" --&gt;
+&lt;!-- Si necesitas el código copiable por separado, indícamelo y lo añado --&gt;</code></pre>
+
+      <footer>¿Quieres que agregue tu nombre, logo institucional o lo exporte a PDF/PowerPoint?</footer>
+    </div>
+  </div>
+
+  <!-- Implementación JS del demo MVC (model-view-controller) -->
+  <script>
+    /* ===== Model ===== */
+    class TodoModel {
+      constructor() {
+        this.tasks = [];
+        this.onChange = null; // callback para notificar cambios
+      }
+
+      _commit() {
+        if (typeof this.onChange === 'function') this.onChange(this.tasks);
+      }
+
+      addTask(text) {
+        if (!text || !text.trim()) return;
+        const task = { id: Date.now().toString(), text: text.trim(), done: false };
+        this.tasks.push(task);
+        this._commit();
+      }
+
+      toggleTask(id) {
+        this.tasks = this.tasks.map(t => t.id === id ? {...t, done: !t.done} : t);
+        this._commit();
+      }
+
+      removeTask(id) {
+        this.tasks = this.tasks.filter(t => t.id !== id);
+        this._commit();
+      }
+    }
+
+    /* ===== View ===== */
+    class TodoView {
+      constructor() {
+        this.input = document.getElementById('taskInput');
+        this.addBtn = document.getElementById('addBtn');
+        this.listEl = document.getElementById('taskList');
+      }
+
+      bindAdd(handler) {
+        this.addBtn.addEventListener('click', () => {
+          handler(this.input.value);
+          this.input.value = '';
+          this.input.focus();
+        });
+        this.input.addEventListener('keypress', (e) => {
+          if (e.key === 'Enter') {
+            handler(this.input.value);
+            this.input.value = '';
+          }
+        });
+      }
+
+      bindToggle(handler) {
+        this.listEl.addEventListener('click', (e) => {
+          if (e.target && e.target.dataset && e.target.dataset.action === 'toggle') {
+            handler(e.target.dataset.id);
+          }
+        });
+      }
+
+      bindRemove(handler) {
+        this.listEl.addEventListener('click', (e) => {
+          if (e.target && e.target.dataset && e.target.dataset.action === 'remove') {
+            handler(e.target.dataset.id);
+          }
+        });
+      }
+
+      render(tasks) {
+        this.listEl.innerHTML = '';
+        if (!tasks || tasks.length === 0) {
+          this.listEl.innerHTML = '<li class="muted">No hay tareas</li>';
+          return;
+        }
+        tasks.forEach(t => {
+          const li = document.createElement('li');
+          li.className = 'todo-item';
+          const textSpan = document.createElement('span');
+          textSpan.textContent = t.text;
+          textSpan.style.textDecoration = t.done ? 'line-through' : 'none';
+
+          const actions = document.createElement('span');
+          actions.innerHTML = `
+            <button data-action="toggle" data-id="${t.id}" style="margin-right:8px">${t.done ? 'Desmarcar' : 'Marcar'}</button>
+            <button data-action="remove" data-id="${t.id}">Eliminar</button>
+          `;
+
+          li.appendChild(textSpan);
+          li.appendChild(actions);
+          this.listEl.appendChild(li);
+        });
+      }
+    }
+
+    /* ===== Controller ===== */
+    class TodoController {
+      constructor(model, view) {
+        this.model = model;
+        this.view = view;
+
+        // Cuando el modelo cambie, pedir a la vista que renderice
+        this.model.onChange = (tasks) => this.view.render(tasks);
+
+        // Vincular acciones de la vista a los manejadores
+        this.view.bindAdd(this.handleAddTask.bind(this));
+        this.view.bindToggle(this.handleToggleTask.bind(this));
+        this.view.bindRemove(this.handleRemoveTask.bind(this));
+
+        // Render inicial
+        this.view.render(this.model.tasks);
+      }
+
+      handleAddTask(text) {
+        this.model.addTask(text);
+      }
+
+      handleToggleTask(id) {
+        this.model.toggleTask(id);
+      }
+
+      handleRemoveTask(id) {
+        this.model.removeTask(id);
+      }
+    }
+
+    // Inicializar la app MVC
+    (function(){
+      const app = new TodoController(new TodoModel(), new TodoView());
+    })();
+  </script>
+</body>
+</html>
